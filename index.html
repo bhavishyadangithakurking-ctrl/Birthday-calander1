@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Calendar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #ff4081;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #ff4081;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #e91e63;
+        }
+        #birthday-list {
+            margin-top: 20px;
+        }
+        .birthday-item {
+            background: #f9f9f9;
+            padding: 10px;
+            border-left: 4px solid #ff4081;
+            margin-bottom: 8px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎂 Birthday Calendar</h2>
+    
+    <div class="form-group">
+        <label for="name">नाम:</label>
+        <input type="text" id="name" placeholder="व्यक्ति का नाम लिखें">
+    </div>
+    
+    <div class="form-group">
+        <label for="dob">जन्मदिन की तारीख:</label>
+        <input type="date" id="dob">
+    </div>
+    
+    <button id="save-btn">बर्थडे सेव करें</button>
+
+    <h3>आने वाले जन्मदिन:</h3>
+    <div id="birthday-list">
+        <!-- यहाँ सेव किए गए जन्मदिन दिखेंगे -->
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  // आपका Firebase कॉन्फ़िगरेशन
+  const firebaseConfig = {
+    apiKey: "AIzaSyCEFzScNHhNNBhKLC219KtH2Mb8sdWjlPQ",
+    authDomain: "birthday-calander.firebaseapp.com",
+    projectId: "birthday-calander",
+    storageBucket: "birthday-calander.firebasestorage.app",
+    messagingSenderId: "218959944099",
+    appId: "1:218959944099:web:4b13b5f7a6b67ddc3de216",
+    measurementId: "G-3FVRTVZ1M9"
+  };
+
+  // Firebase Initialize करें
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // बटन क्लिक करने पर डेटा सेव करना
+  document.getElementById('save-btn').addEventListener('click', () => {
+      const name = document.getElementById('name').value;
+      const dob = document.getElementById('dob').value;
+
+      if(name && dob) {
+          const birthdaysRef = ref(db, 'birthdays');
+          const newBirthdayRef = push(birthdaysRef);
+          set(newBirthdayRef, {
+              name: name,
+              dob: dob
+          }).then(() => {
+              alert('बर्थडे सफलतापूर्वक सेव हो गया!');
+              document.getElementById('name').value = '';
+              document.getElementById('dob').value = '';
+          }).catch((error) => {
+              alert('त्रुटि: ' + error.message);
+          });
+      } else {
+          alert('कृपया नाम और तारीख दोनों भरें!');
+      }
+  });
+
+  // डेटाबेस से बर्थडे लोड करके दिखाना
+  const birthdaysRef = ref(db, 'birthdays');
+  onValue(birthdaysRef, (snapshot) => {
+      const listDiv = document.getElementById('birthday-list');
+      listDiv.innerHTML = '';
+      const data = snapshot.val();
+      if(data) {
+          Object.values(data).forEach((item) => {
+              const div = document.createElement('div');
+              div.className = 'birthday-item';
+              div.innerHTML = `<strong>${item.name}</strong> - ${item.dob}`;
+              listDiv.appendChild(div);
+          });
+      } else {
+          listDiv.innerHTML = '<p>कोई जन्मदिन सेव नहीं है।</p>';
+      }
+  });
+</script>
+
+</body>
+</html>
